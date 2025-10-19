@@ -1,4 +1,4 @@
-import mongoose, { Types, Schema, Document } from "mongoose";
+import mongoose, { Types, Schema, Document, HydratedDocument } from "mongoose";
 import { encryptPhone, decryptPhone, isEncryptedPhone } from "../../utils/security/phone.encryption";
 
 export interface IUser extends Document {
@@ -29,6 +29,8 @@ export interface IUser extends Document {
  
 getDecryptedPhone(): string;
 }
+
+export type HUserDocument = HydratedDocument<IUser>;
 
 const userSchema = new Schema<IUser>(
   {
