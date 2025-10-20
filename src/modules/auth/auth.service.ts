@@ -401,7 +401,7 @@ class AuthenticationService {
 
   confirmUpdateEmail = async (req: Request, res: Response): Promise<Response> => {
   const { otp } = req.body as { otp: string };
-  const userId = (req as any).user.id; 
+  const userId = (req as any).user?._id ;
 
   const user = await UserModel.findById(userId);
   if (!user) throw new BadRequestException("User not found");

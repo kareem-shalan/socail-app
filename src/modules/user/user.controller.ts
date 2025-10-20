@@ -15,9 +15,10 @@ import {
   getProfile, 
   uploadCoverImages
 } from './user.validation';
+import { chatRouter } from '../chat';
 
 const router = Router();
-
+router.use("/:userId/chat" , chatRouter)
 // User Profile Routes
 router.get("/profile", authenticate, validation(getProfile), userService.getProfile);
 router.patch("/update-profile", authenticate, validation(updateProfile), userService.updateProfile);

@@ -19,11 +19,11 @@ export const authenticate = async (
     const { token, isAdmin } = getTokenTypeFromHeader(authHeader);
     const decoded = verifyAccessToken(token, isAdmin);
     
-    if (!decoded) {
+    if (!decoded || !decoded.id) {
       throw new UnauthorizedException("Invalid access token");
     }
 
-    const user = await UserModel.findById(decoded.id);
+    const user = await UserModel.findById(decoded.id).lean();
     if (!user) {
       throw new UnauthorizedException("User not found");
     }

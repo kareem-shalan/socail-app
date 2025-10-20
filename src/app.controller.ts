@@ -13,8 +13,9 @@
  import { creatGetPresignLink, getFile } from './utils/multer/s3.config';
  import { promisify } from 'node:util';
  import { pipeline } from 'node:stream';
- import {authRouter,userRouter,postRouter} from "./modules/index"
+ import {authRouter,userRouter,postRouter, initializeIo} from "./modules/index"
 import { friendRouter } from './modules/friend';
+import { chatRouter } from "./modules/chat";
 
 
 
@@ -45,6 +46,8 @@ app.use("/friend", friendRouter)
 app.use("/auth", authRouter)
 app.use("/user", userRouter)
 app.use("/post", postRouter)
+app.use("/chat", chatRouter);
+
 
 
 app.get("/upload/pre-signed/*path", 
@@ -71,20 +74,17 @@ app.get("/upload/*path", async (req:Request, res:Response):Promise<void> =>{
 })
 
 
-
-
-
-
-
     //In-vailed routing
 app.use("{/*dummy}",(req:Request, res:Response)=>
         {res.json({message: "In-valid App Routing Plz check url ❌🤖"})}
 )
 
 //global error handling
- app.use(globalErrorHanding)
- app.listen(port, ()=>{console.log(`Server is running on port ${port} ✅ 🚀`)})
-
+ app.use(globalErrorHanding)  
+ const httpServer =  app.listen(port, () => {
+    console.log(`Server Is Running on Port:${port} ✅`);
+  });
+  initializeIo(httpServer)
 }
 
 export default bootstrap

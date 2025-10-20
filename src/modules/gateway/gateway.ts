@@ -1,8 +1,8 @@
 import { Server as HttpServer } from "node:http";
 import { Server } from "socket.io";
-import { decodeToken, TokenEnum } from "../../utils/security/token.security";
+import { decodeToken } from "../../utils/security/token.security";
 import { IAuthSocket } from "./gateway.interface";
-// import { ChatGateway } from './../chat/chat.gateway';
+import { ChatGateway } from "../chat/chat.gateway";
 import { BadRequestException } from "../../utils/response/error.response";
 export const connectedSockets = new Map<string, string>();
 
@@ -20,10 +20,26 @@ export const initializeIo = (httpServer: HttpServer) => {
   // middleware
   io.use(async (socket: IAuthSocket, next) => {
     try {
-      const { user, decoded } = await decodeToken({
-        authorization: socket.handshake?.auth.authorization || "",
-        tokenType: TokenEnum.access,
-      });
+      const tokenResult = await decodeToken(
+        socket.handshake?.auth.authorization || ""
+      );
+
+      
+      let user: any;
+      let decoded: any;
+
+      if (tokenResult && typeof tokenResult === "object") {
+        if ("user" in tokenResult && "decoded" in tokenResult) {
+          user = (tokenResult as any).user;
+          decoded = (tokenResult as any).decoded;
+        } else {
+         
+          decoded = tokenResult;
+          user = (tokenResult as any).user ?? (tokenResult as any);
+        }
+      } else {
+        throw new Error("Invalid token result");
+      }
 
       connectedSockets.set(user._id.toString(), socket.id);
       socket.credentials = { user, decoded };
